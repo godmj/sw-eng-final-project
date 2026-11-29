@@ -10,6 +10,7 @@ public abstract class BaseCharacter implements Combatant {
 	private int currentHp;
 	private int attackPower;
 	private int speed;
+	private boolean defending;
 	
 	public BaseCharacter(String n, int mh, int ap, int s) {
 		name = n;
@@ -53,9 +54,11 @@ public abstract class BaseCharacter implements Combatant {
     
     public void onTurnStart() {
         // 2단계(방어 해제), 5단계(쿨다운 감소)에서 채움
+    	defending = false;
     }
 
     public ActionResult defend() {
+    	defending = true;
         return ActionResult.defend(getName());   // 2단계에서 채움
     }
 
@@ -68,6 +71,10 @@ public abstract class BaseCharacter implements Combatant {
     }
     
     public int takeTrueDamage(int amount) {
+    	if (defending) {
+    		amount = amount / 2;
+    	}
+    	
     	int actual = Math.min(amount, currentHp);
     	
     	currentHp = currentHp - actual;
@@ -75,8 +82,16 @@ public abstract class BaseCharacter implements Combatant {
     	return actual;
     }
     
+    public int heal(int amount) {
+    	int actual = Math.min(amount, maxHp - currentHp);
+    	
+    	currentHp = currentHp + actual;
+    	
+    	return actual;
+    }
+    
     public ActionResult attack(Combatant target, ActionContext ctx) {
-        // 1) 내 공격력을 데미지로
+        // 1) 내 공격력을 데미지로3
         int damage = attackPower;
 
         // 2) 상대에게 데미지를 넣고, 실제로 들어간 양을 받기

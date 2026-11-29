@@ -17,6 +17,15 @@ public class CharacterTest {
 		
 		r = d.attack(w, ctx);
 		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
+		
+		w.defend();
+		r = d.attack(w, ctx);
+		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
+		
+		w.onTurnStart();
+		r = d.attack(w, ctx);
+		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
+		
 
 	}
 

@@ -10,14 +10,21 @@ public abstract class BaseCharacter implements Combatant {
 	private int currentHp;
 	private int attackPower;
 	private int speed;
+	
+	private int armor;
+	private int critChance;
+	
 	private boolean defending;
 	
-	public BaseCharacter(String n, int mh, int ap, int s) {
+	public BaseCharacter(String n, int mh, int ap, int s, int c, int a) {
 		name = n;
 		maxHp = mh;
 		currentHp = mh;
 		attackPower = ap;
 		speed = s;
+		
+		armor = a;
+		critChance = c;
 		
 	}
 	public String getName() {
@@ -43,6 +50,10 @@ public abstract class BaseCharacter implements Combatant {
     public int takeDamage(int amount) {
         // ① 실제로 깎일 양 정하기: amount와 currentHp 중 작은 쪽
         
+    	if (defending) {
+    		amount = amount / 2;
+    	}
+    	
     	int actual = Math.min(amount, currentHp);
 
         // ② HP에서 실제 양만큼 빼기
@@ -71,9 +82,7 @@ public abstract class BaseCharacter implements Combatant {
     }
     
     public int takeTrueDamage(int amount) {
-    	if (defending) {
-    		amount = amount / 2;
-    	}
+    	
     	
     	int actual = Math.min(amount, currentHp);
     	
@@ -91,7 +100,7 @@ public abstract class BaseCharacter implements Combatant {
     }
     
     public ActionResult attack(Combatant target, ActionContext ctx) {
-        // 1) 내 공격력을 데미지로3
+        // 1)
         int damage = attackPower;
 
         // 2) 상대에게 데미지를 넣고, 실제로 들어간 양을 받기

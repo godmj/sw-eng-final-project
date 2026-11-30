@@ -2,6 +2,7 @@ package characters;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import api.*;
 
 public abstract class BaseCharacter implements Combatant {
@@ -54,6 +55,11 @@ public abstract class BaseCharacter implements Combatant {
     		amount = amount / 2;
     	}
     	
+    	amount = amount - armor;
+    	if (amount < 1) {
+    		amount = 1;
+    	}
+    	
     	int actual = Math.min(amount, currentHp);
 
         // ② HP에서 실제 양만큼 빼기
@@ -100,14 +106,19 @@ public abstract class BaseCharacter implements Combatant {
     }
     
     public ActionResult attack(Combatant target, ActionContext ctx) {
-        // 1)
+        Random rand = ctx.getRandom();
+        int hitChance = 90 + ctx.getHitModifier();
+        boolean hit = rand.nextInt(100) < hitChance;
+        if (!hit) {
+            return ActionResult.attack(getName(), target.getName(), "공격", 0, false, false, null);
+        }
+        boolean critical = rand.nextInt(100) < critChance;
         int damage = attackPower;
-
-        // 2) 상대에게 데미지를 넣고, 실제로 들어간 양을 받기
+        if (critical) {
+            damage = 2*damage;
+        }
         int actual = target.takeDamage(damage);
-
-        // 3) 결과 상자에 담아서 돌려주기 (실제 데미지, 명중했음)
-        return ActionResult.attack(getName(), target.getName(), "공격", actual, true, false, null);
-        			
+        return ActionResult.attack(getName(), target.getName(), "공격", actual, true, critical, null);
     }
+ 
 }

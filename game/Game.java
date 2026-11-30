@@ -41,11 +41,11 @@ public class Game {
                     playerChooser, enemyChooser, printer, random, MAX_ROUNDS);
             BattleOutcome outcome = engine.run();
             if (outcome != BattleOutcome.PLAYER_WIN) {
-                printer.printMessage("\nGAME OVER");
+                printer.printGameEnd(false);
                 return false;
             }
         }
-        printer.printMessage("\n모든 스테이지 클리어! 왕을 쓰러뜨렸다!");
+        printer.printGameEnd(true);
         return true;
     }
 }

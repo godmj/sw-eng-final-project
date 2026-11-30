@@ -90,4 +90,13 @@ public class ConsolePrinter implements BattleListener {
     public void printMessage(String msg) {
         out.println(msg);
     }
+
+    /** 게임 전체가 끝났을 때(클리어 또는 GAME OVER). */
+    public void printGameEnd(boolean cleared) {
+        if (cleared) {
+            out.println("\n모든 스테이지 클리어! 왕을 쓰러뜨렸다!");
+        } else {
+            out.println("\nGAME OVER");
+        }
+    }
 }

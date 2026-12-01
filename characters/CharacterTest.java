@@ -37,6 +37,17 @@ public class CharacterTest {
 		System.out.println(w.getSkills().get(0).isUsable());
 		w.onTurnStart();
 		System.out.println(w.getSkills().get(0).isUsable());
+		
+		w.useSkill(1, w, ctx);
+		r = d.attack(w, ctx);
+		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
+		r = d.attack(w, ctx);
+		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
+		
+		w.useSkill(1, w, ctx);
+		w.onTurnStart();
+		r = d.attack(w, ctx);
+		System.out.println(d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP" + " " + w.getHp());
 
 	}
 

@@ -105,20 +105,28 @@ public abstract class BaseCharacter implements Combatant {
     	return actual;
     }
     
-    public ActionResult attack(Combatant target, ActionContext ctx) {
+    protected ActionResult strike(Combatant target, ActionContext ctx, String actionName, double multiplier) {
         Random rand = ctx.getRandom();
         int hitChance = 90 + ctx.getHitModifier();
         boolean hit = rand.nextInt(100) < hitChance;
+        
         if (!hit) {
-            return ActionResult.attack(getName(), target.getName(), "공격", 0, false, false, null);
+            return ActionResult.attack(getName(), target.getName(),actionName, 0, false, false, null);
         }
+        
         boolean critical = rand.nextInt(100) < critChance;
-        int damage = attackPower;
+        int damage = (int) (attackPower * multiplier);
         if (critical) {
             damage = 2*damage;
         }
+        
         int actual = target.takeDamage(damage);
-        return ActionResult.attack(getName(), target.getName(), "공격", actual, true, critical, null);
+        return ActionResult.attack(getName(), target.getName(), actionName, actual, true, critical, null);
+    }
+    
+    public ActionResult attack(Combatant target, ActionContext ctx) {
+        
+        return strike(target, ctx, "공격", 1.0);
     }
  
 }

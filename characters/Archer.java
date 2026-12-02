@@ -1,6 +1,34 @@
 package characters;
 
+import java.util.ArrayList;
+import java.util.List;
+import api.*;
+
 public class Archer extends BaseCharacter {
+	
+	private int poisonArrowCooldown;
+	
+	public List<SkillInfo> getSkills() {
+		List<SkillInfo> list = new ArrayList<>();
+		list.add(new SkillInfo("독화살", TargetType.ENEMY, poisonArrowCooldown == 0));
+		return list;
+	}
+	
+	public ActionResult useSkill(int index, Combatant target, ActionContext ctx) {
+	    if (index == 0) {
+	        poisonArrowCooldown = 3;
+	        return strike(target, ctx, "독화살", 1.0, new BasicEffect("독", 4, 3, 0));
+	    }
+	    return super.useSkill(index, target, ctx);
+	}
+	
+	public void onTurnStart() {
+	    super.onTurnStart();
+	    if (poisonArrowCooldown > 0) {
+	        poisonArrowCooldown = poisonArrowCooldown -1;
+	    }
+	}
+
 	public Archer() {
 		super("궁수", 110, 12, 14, 20, 0);
 	}

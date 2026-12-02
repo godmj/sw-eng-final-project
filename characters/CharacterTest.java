@@ -57,7 +57,14 @@ public class CharacterTest {
 		System.out.println(p.getSkills().get(0).isUsable());
 		p.onTurnStart();
 		System.out.println(p.getSkills().get(0).isUsable());
-
+		
+		Archer a = new Archer();
+		r = a.useSkill(0, d, ctx);
+		System.out.println(a.getName() + "의 " + r.getActionName() + " -> " + d.getName() + " : " + r.getAmount() + "데미지, 상태이상 " + r.getAppliedEffect().getName() + " " + r.getAppliedEffect().getRemainingTurns() + "턴");
+		
+		r = d.useSkill(0, w, ctx);
+		System.out.println(d.getName() + "의 " + r.getActionName() + " -> " + w.getName() + " : " + r.getAmount() + "데미지, 상태이상 " + r.getAppliedEffect().getName() + " " + r.getAppliedEffect().getRemainingTurns() + "턴");
+		
 	}
 
 }

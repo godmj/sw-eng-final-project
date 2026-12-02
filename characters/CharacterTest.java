@@ -69,6 +69,8 @@ public class CharacterTest {
 		r = g.useSkill(0, w, ctx);
 		System.out.println(g.getName() + "의 " + r.getActionName() + " -> " + w.getName() + " : " + r.getAmount() + "데미지, 상태이상 " + r.getAppliedEffect().getName() + " " + r.getAppliedEffect().getRemainingTurns() + "턴, 명중 " + r.getAppliedEffect().getHitModifier());
 		
+		r = a.useSkill(1, d, ctx);
+		System.out.println(a.getName() + "의 " + r.getActionName() + " -> " + d.getName() + " : " + r.getAmount() + "데미지, 치명타 " + r.isCritical());
 	}
 
 }

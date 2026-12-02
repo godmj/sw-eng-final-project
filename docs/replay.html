@@ -24,6 +24,7 @@ body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;backg
 @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .sp.dead .anim{animation:none}
 .sp.dead .body{transition:transform .8s,opacity .8s;transform:translateY(18px) rotate(82deg);opacity:.0}
+.sp.dead .hud{opacity:0;transition:opacity .8s}
 .sp .hud{position:absolute;left:50%;transform:translateX(-50%);width:104px;text-align:center;pointer-events:none}
 .sp .nm{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
 .sp .hpbar{height:9px;background:#0007;border:1px solid #000a;border-radius:6px;overflow:hidden;margin-top:2px}
@@ -181,7 +182,7 @@ var ART={
  '<path d="M208 58 l3 8 l3 -8z M222 58 l3 8 l3 -8z" fill="#fff"/><circle cx="204" cy="42" r="6" fill="#ffe14a"/><ellipse cx="205" cy="42" rx="2" ry="5" fill="#222"/><circle cx="238" cy="44" r="2" fill="#7a2f2f"/></svg>'}
 };
 var ICON={"방어":"🛡️","독":"☠️","화상":"🔥","실명":"💫","공격 버프":"⚔️","방어 버프":"🛡️","무기막기":"🛡️"};
-var SLOT={P:[{x:13,y:78},{x:25,y:90},{x:37,y:74}],E:[{x:72,y:84}]};
+var SLOT={P:[{x:37,y:74},{x:25,y:90},{x:13,y:78}],E:[{x:72,y:84}]};
 
 var EV=(window.REPLAY&&window.REPLAY.events)||[];
 var idx=-1,timer=null,sprites={},rows=[],status={};

@@ -65,6 +65,10 @@ public class CharacterTest {
 		r = d.useSkill(0, w, ctx);
 		System.out.println(d.getName() + "의 " + r.getActionName() + " -> " + w.getName() + " : " + r.getAmount() + "데미지, 상태이상 " + r.getAppliedEffect().getName() + " " + r.getAppliedEffect().getRemainingTurns() + "턴");
 		
+		Goblin g = new Goblin(150, 12, 12);
+		r = g.useSkill(0, w, ctx);
+		System.out.println(g.getName() + "의 " + r.getActionName() + " -> " + w.getName() + " : " + r.getAmount() + "데미지, 상태이상 " + r.getAppliedEffect().getName() + " " + r.getAppliedEffect().getRemainingTurns() + "턴, 명중 " + r.getAppliedEffect().getHitModifier());
+		
 	}
 
 }

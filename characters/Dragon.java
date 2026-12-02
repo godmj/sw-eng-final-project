@@ -8,7 +8,6 @@ import api.*;
 
 public class Dragon extends BaseCharacter {
 	
-
 	private int flameBreathCooldown;
 	
 	public List<SkillInfo> getSkills() {

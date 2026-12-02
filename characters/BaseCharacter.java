@@ -106,7 +106,11 @@ public abstract class BaseCharacter implements Combatant {
     }
     
     protected ActionResult strike(Combatant target, ActionContext ctx, String actionName, double multiplier) {
-        Random rand = ctx.getRandom();
+    	return strike(target, ctx, actionName, multiplier, null);
+    }
+    
+    protected ActionResult strike(Combatant target, ActionContext ctx, String actionName, double multiplier, StatusEffect effect) {
+		Random rand = ctx.getRandom();
         int hitChance = 90 + ctx.getHitModifier();
         boolean hit = rand.nextInt(100) < hitChance;
         
@@ -121,7 +125,7 @@ public abstract class BaseCharacter implements Combatant {
         }
         
         int actual = target.takeDamage(damage);
-        return ActionResult.attack(getName(), target.getName(), actionName, actual, true, critical, null);
+        return ActionResult.attack(getName(), target.getName(), actionName, actual, true, critical, effect);
     }
     
     public ActionResult attack(Combatant target, ActionContext ctx) {

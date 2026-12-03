@@ -40,7 +40,7 @@ body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;backg
 .sp.active .ring{opacity:1}
 .fx{position:absolute;pointer-events:none}
 .num{position:absolute;font-weight:900;font-size:26px;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;pointer-events:none}
-.num.buff{color:#ffd36b;font-size:22px}.num.guard{color:#7fb8ff}.num.dmg{color:#ff5a4f}.num.heal{color:#6bf29b}.num.miss{color:#ddd;font-size:18px}.num.crit{color:#ffb02e;font-size:36px}
+.num.debuff{color:#d6a8ff;font-size:24px}.num.buff{color:#ffd36b;font-size:22px}.num.guard{color:#7fb8ff}.num.dmg{color:#ff5a4f}.num.heal{color:#6bf29b}.num.miss{color:#ddd;font-size:18px}.num.crit{color:#ffb02e;font-size:36px}
 #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 10px #000;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s}
 #banner.on{opacity:1}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -200,6 +200,7 @@ function lineOf(e){
     if(e.action==="방어")return {h:esc(e.actor)+" 방어 자세"};
     if(e.action==="무기막기")return {h:esc(e.actor)+"의 무기막기 <span class='h'>다음 공격을 막을 준비</span>"};
     if(e.action==="공격 버프"||e.action==="방어 버프")return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>"+(e.action==="공격 버프"?"공격력 +30% (3턴)":"받는 피해 -30% (3턴)")+"</span>"};
+    if(e.hit&&e.amount===0&&!e.heal&&e.effect)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='d'>["+esc(e.effect)+"] 걸림</span>"};
     if(e.hit&&e.amount===0&&!e.heal&&!e.effect)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>막힘</span>"};
     if(e.heal)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>HP +"+e.amount+"</span>"};
     if(!e.hit)return {h:esc(e.actor)+"의 "+esc(e.action)+" 빗나감"};
@@ -310,6 +311,7 @@ function perform(e){
   var isArcher=e.actor==="궁수",isPriest=e.actor==="사제",isDragon=e.actor==="드래곤";
   var land=function(){
     if(!e.hit){pop(T,"빗나감","miss");return}
+    if(e.amount===0&&e.effect){sparkle(T,"#c9b36b");pop(T,(ICON[e.effect]||"✦")+" "+e.effect+"!","debuff");return}
     if(e.amount===0&&(status[e.target]||[]).indexOf("무기막기")>=0){pop(T,"🛡 막기 성공!","guard");guardHit(T);return}
     var gd=(status[e.target]||[]).indexOf("방어")>=0;pop(T,(gd?"🛡 방어! ":"")+"-"+e.amount+(e.crit?"!":""),gd?"guard":(e.crit?"crit":"dmg"));if(gd)guardHit(T);else hit(T,e.crit);
     if(!isArcher&&!isPriest&&!isDragon)slash(T,e.crit?"#ffb02e":"#fff");

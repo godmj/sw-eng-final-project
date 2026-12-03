@@ -24,6 +24,7 @@ body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;backg
 @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .sp.dead .anim{animation:none}
 .sp.dead .body{transition:transform .8s,opacity .8s;transform:translateY(18px) rotate(82deg);opacity:.0}
+.sp.dead .hud{opacity:0;transition:opacity .8s}
 .sp .hud{position:absolute;left:50%;transform:translateX(-50%);width:104px;text-align:center;pointer-events:none}
 .sp .nm{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
 .sp .hpbar{height:9px;background:#0007;border:1px solid #000a;border-radius:6px;overflow:hidden;margin-top:2px}
@@ -39,7 +40,7 @@ body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;backg
 .sp.active .ring{opacity:1}
 .fx{position:absolute;pointer-events:none}
 .num{position:absolute;font-weight:900;font-size:26px;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;pointer-events:none}
-.num.guard{color:#7fb8ff}.num.dmg{color:#ff5a4f}.num.heal{color:#6bf29b}.num.miss{color:#ddd;font-size:18px}.num.crit{color:#ffb02e;font-size:36px}
+.num.buff{color:#ffd36b;font-size:22px}.num.guard{color:#7fb8ff}.num.dmg{color:#ff5a4f}.num.heal{color:#6bf29b}.num.miss{color:#ddd;font-size:18px}.num.crit{color:#ffb02e;font-size:36px}
 #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 10px #000;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s}
 #banner.on{opacity:1}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -181,12 +182,14 @@ var ART={
  '<path d="M208 58 l3 8 l3 -8z M222 58 l3 8 l3 -8z" fill="#fff"/><circle cx="204" cy="42" r="6" fill="#ffe14a"/><ellipse cx="205" cy="42" rx="2" ry="5" fill="#222"/><circle cx="238" cy="44" r="2" fill="#7a2f2f"/></svg>'}
 };
 var ICON={"방어":"🛡️","독":"☠️","화상":"🔥","실명":"💫","공격 버프":"⚔️","방어 버프":"🛡️","무기막기":"🛡️"};
-var SLOT={P:[{x:13,y:78},{x:25,y:90},{x:37,y:74}],E:[{x:72,y:84}]};
+var SLOT={P:[{x:37,y:74},{x:25,y:90},{x:13,y:78}],E:[{x:72,y:84}]};
 
 var EV=(window.REPLAY&&window.REPLAY.events)||[];
 var idx=-1,timer=null,sprites={},rows=[],status={};
 var $=function(id){return document.getElementById(id)};
 var scene=$("scene"),layer=$("layer");
+var blockers={};
+function byActionBlock(e){return blockers[e.target]===true}
 function esc(s){return String(s==null?"":s)}
 function lineOf(e){
   var t=e.type;
@@ -195,6 +198,9 @@ function lineOf(e){
   if(t==="turn")return {h:"<b>"+esc(e.actor)+"</b>의 차례"};
   if(t==="action"){
     if(e.action==="방어")return {h:esc(e.actor)+" 방어 자세"};
+    if(e.action==="무기막기")return {h:esc(e.actor)+"의 무기막기 <span class='h'>다음 공격을 막을 준비</span>"};
+    if(e.action==="공격 버프"||e.action==="방어 버프")return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>"+(e.action==="공격 버프"?"공격력 +30% (3턴)":"받는 피해 -30% (3턴)")+"</span>"};
+    if(e.hit&&e.amount===0&&!e.heal&&!e.effect)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>막힘</span>"};
     if(e.heal)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>HP +"+e.amount+"</span>"};
     if(!e.hit)return {h:esc(e.actor)+"의 "+esc(e.action)+" 빗나감"};
     return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='d'>-"+e.amount+(e.crit?" 치명타!":"")+"</span>"+(e.effect?" ["+esc(e.effect)+"]":"")};
@@ -296,12 +302,15 @@ function perform(e){
   if(e.type==="effect"&&T){pop(T,"-"+e.amount,"dmg");hit(T,false);return}
   if(e.type!=="action"||!A)return;
   if(e.action==="방어"){var p=center(A,.55);var d=mk('<svg width="90" height="100" viewBox="0 0 90 100"><path d="M45 4 L84 18 L80 56 Q72 84 45 96 Q18 84 10 56 L6 18Z" fill="rgba(110,170,255,.45)" stroke="#9cc8ff" stroke-width="4"/></svg>',p.x-30,p.y-40);d.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.2)"}],{duration:700});kill(d,720);return}
+  if(e.action==="무기막기"){var q=center(A,.55);var w=mk('<svg width="100" height="100" viewBox="0 0 100 100"><path d="M50 6 L90 22 L86 60 Q78 88 50 96 Q22 88 14 60 L10 22Z" fill="rgba(255,206,110,.4)" stroke="#ffd36b" stroke-width="5"/><path d="M50 26 L50 74 M30 48 L70 48" stroke="#ffe9b0" stroke-width="6"/></svg>',q.x-34,q.y-44);w.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,offset:.3},{opacity:0,transform:"scale(1.2)"}],{duration:800});kill(w,820);pop(A,"🛡 막기 준비","guard");return}
+  if(e.action==="공격 버프"||e.action==="방어 버프"){var tt=T||A;sparkle(tt,e.action==="공격 버프"?"#ffb02e":"#7fb8ff");pop(tt,e.action==="공격 버프"?"⚔️ 공격 +30%":"🛡 피해 -30%","buff");return}
   if(!T)return;
   var skill=e.action;
   if(e.heal){sparkle(T,"#6bf29b");pop(T,"+"+e.amount,"heal");return}
   var isArcher=e.actor==="궁수",isPriest=e.actor==="사제",isDragon=e.actor==="드래곤";
   var land=function(){
     if(!e.hit){pop(T,"빗나감","miss");return}
+    if(e.amount===0&&(status[e.target]||[]).indexOf("무기막기")>=0){pop(T,"🛡 막기 성공!","guard");guardHit(T);return}
     var gd=(status[e.target]||[]).indexOf("방어")>=0;pop(T,(gd?"🛡 방어! ":"")+"-"+e.amount+(e.crit?"!":""),gd?"guard":(e.crit?"crit":"dmg"));if(gd)guardHit(T);else hit(T,e.crit);
     if(!isArcher&&!isPriest&&!isDragon)slash(T,e.crit?"#ffb02e":"#fff");
   };
@@ -313,7 +322,9 @@ function perform(e){
 }
 function note(e){ // 상태이상 보관
   if(e.type==="action"&&e.action==="방어"){var g=(status[e.actor]=status[e.actor]||[]);if(g.indexOf("방어")<0)g.push("방어");return}
-  if(e.type==="turn"){var g2=status[e.actor]||[];var gi=g2.indexOf("방어");if(gi>=0)g2.splice(gi,1)}
+  if(e.type==="action"&&e.action==="무기막기"){var gb=(status[e.actor]=status[e.actor]||[]);if(gb.indexOf("무기막기")<0)gb.push("무기막기");return}
+  if(e.type==="action"&&(e.action==="공격 버프"||e.action==="방어 버프")){var tn=e.target||e.actor;var gf=(status[tn]=status[tn]||[]);if(gf.indexOf(e.action)<0)gf.push(e.action);return}
+  if(e.type==="turn"){var g2=status[e.actor]||[];var gi=g2.indexOf("방어");if(gi>=0)g2.splice(gi,1);var gm=g2.indexOf("무기막기");if(gm>=0)g2.splice(gm,1)}
   if(e.type==="death"){status[e.target]=[]}
   if(e.type==="action"&&e.effect&&e.target){(status[e.target]=status[e.target]||[]);if(status[e.target].indexOf(e.effect)<0)status[e.target].push(e.effect)}
   if(e.type==="expire"){var l=status[e.target]||[];var i=l.indexOf(e.effect);if(i>=0)l.splice(i,1)}

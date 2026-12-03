@@ -199,7 +199,7 @@ function lineOf(e){
   if(t==="action"){
     if(e.action==="방어")return {h:esc(e.actor)+" 방어 자세"};
     if(e.action==="무기막기")return {h:esc(e.actor)+"의 무기막기 <span class='h'>다음 공격을 막을 준비</span>"};
-    if(e.action==="공격 버프"||e.action==="방어 버프")return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>"+(e.action==="공격 버프"?"공격력 +30% (3턴)":"받는 피해 -30% (3턴)")+"</span>"};
+    if(e.action==="공격 버프"||e.action==="방어 버프")return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>"+(e.action==="공격 버프"?"공격력 +30% (2턴)":"받는 피해 -30% (2턴)")+"</span>"};
     if(e.hit&&e.amount===0&&!e.heal&&e.effect)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='d'>["+esc(e.effect)+"] 걸림</span>"};
     if(e.hit&&e.amount===0&&!e.heal&&!e.effect)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>막힘</span>"};
     if(e.heal)return {h:esc(e.actor)+"의 "+esc(e.action)+" → "+esc(e.target)+" <span class='h'>HP +"+e.amount+"</span>"};

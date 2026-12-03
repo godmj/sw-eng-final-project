@@ -1,6 +1,6 @@
-# 설계문서 (최신: v0.3, 2026-11-25)
+# 설계문서 (최신: v0.4, 2026-12-03)
 
-> v0.1 대비 변경: game/에 ConsoleChooser, ConsolePrinter, SimpleEnemyAI, Game 추가(커밋 cf25a86). 4절·6절·8절 갱신.
+> v0.3 대비 변경: 실행(Main)과 그래픽 화면(ReplayRecorder, WebServer, WebChooser, replay.html), 자동 플레이(AutoPlayer), 밸런스 측정 도구(tools/)를 추가했고 캐릭터·스킬 구현이 합쳐졌다. 3절·4절·6절·7절·8절 갱신.
 
 ## 1. 개요
 - 주제: Java 콘솔 턴제 RPG (카테고리 1). 플레이어 파티 vs 적 그룹, 3라운드, 마지막 적은 왕(드래곤).
@@ -14,7 +14,7 @@
 ## 3. api/ (두 사람이 합의한 뒤에만 수정)
 | 파일 | 역할 |
 |---|---|
-| Combatant | 조회(이름·HP·속도·선공등급), onTurnStart, attack, defend, getSkills, useSkill, takeDamage, takeTrueDamage |
+| Combatant | 조회(이름·HP·속도·선공등급), onTurnStart, attack, defend, getSkills, useSkill, takeDamage, takeTrueDamage, heal |
 | ActionContext | 행동마다 넘기는 정보: hitModifier(명중 보정 %), Random(시드 고정용) |
 | ActionResult | 행동 결과 값: 행동자, 대상, 행동명, 수치, 회복 여부, 명중, 치명타, 걸린 상태이상 |
 | SkillInfo, TargetType | 스킬 메뉴용 정보(이름, 대상 ENEMY/ALLY/SELF, 사용 가능 여부) |
@@ -30,7 +30,15 @@
 | FakeCombatant | 엔진 테스트용 가짜 캐릭터 |
 | ConsoleChooser | 플레이어 입력(1 공격 / 2 방어 / 3 스킬, 대상 선택). 잘못된 입력은 재질문, 스킬 메뉴에서 0으로 뒤로, 입력 종료 시 자동 방어 |
 | ConsolePrinter | BattleListener 콘솔 구현. 모든 화면 출력은 여기서만 |
-| SimpleEnemyAI | 적 행동: 살아 있는 상대 중 무작위 기본 공격 |
+| SimpleEnemyAI | 적 행동: 살아 있는 상대 중 무작위 대상, 쓸 수 있는 공격 스킬이 있으면 스킬, 없으면 기본 공격 |
+| AutoPlayer | 자동 플레이(프리뷰·밸런스 측정용): 힐·버프·스킬을 쿨다운마다 쓰는 합리적 선택 |
+| Setup | 파티(전사·궁수·사제)와 스테이지 3개(고블린 2, 드래곤)를 한곳에서 만든다 |
+| Main | 콘솔 실행. 시드 인자 지원 |
+| ReplayRecorder | ConsolePrinter를 상속해 진행을 JSON 이벤트(체력 스냅샷 포함)로 기록 |
+| ReplayMain | 자동 플레이를 돌려 `docs/replay-data.js` 생성(프리뷰용) |
+| WebServer, WebChooser | 브라우저에서 실제 엔진으로 플레이: 선택지를 서버가 내려보내고 버튼 입력을 받는다(`run-game.bat`) |
+| docs/replay.html | 그래픽 화면: 메인 메뉴(게임 시작, 프리뷰, 방법), 전투 연출, 결과 팝업 |
+| tools/BalanceSim | 자동 플레이 N판 통계(클리어율, 스테이지별 승률, 행동 횟수) |
 | Game | 스테이지 3개를 이어서 진행. 파티 HP는 스테이지 간 유지, 패배 시 GAME OVER, 마지막 스테이지 적 = 왕 |
 
 ## 5. 합의한 규칙
@@ -45,12 +53,15 @@
 ## 6. 검증 현황
 - FakeCombatant로 선공 순서, 전멸 승패, 라운드 상한 판정, 사망 알림 확인.
 - 3스테이지 전체 흐름(클리어), 잘못된 입력 재질문, 스킬 메뉴 뒤로, 입력 종료 시 자동 방어 확인.
-- 미검증: 상태이상 피해·명중 보정 합산(상태이상을 거는 실제 캐릭터가 필요).
+- 실제 캐릭터 5종과 스킬 10개를 합친 뒤 전체 컴파일과 자동 플레이 300판을 확인했다. 독·화상·실명·버프·무기막기가 모두 화면에 나타난다.
+- 난이도 측정 결과는 `docs/rules.md` 7절 참고.
 
 ## 7. 알려진 불일치
-- 정찬호의 characters/ 1단계 커밋은 구 ActionResult(2인자 생성자, getDamage)를 써서 api/와 컴파일되지 않는다. 3곳 교체 요청 전달함(2026-11-25).
+- (해결됨) 초기 characters/가 구 ActionResult를 써서 컴파일되지 않던 문제는 수정돼 전체 컴파일이 된다.
+- 버프의 "3턴"이 실제로는 2번 적용된다(rules.md 5절 구현 참고).
+- 스킬 이름 "조준 사격"(코드)과 "조준사격"(초기 문서) 표기를 문서를 코드에 맞춰 통일했다.
 
 ## 8. 다음 작업
-- 실행용 Main(실제 Warrior/Dragon 연결, 찬호님 characters/ 수정 반영 후).
-- 적 AI 고도화(스킬 사용), 파티 다인 구성 시 대상 선택 점검.
-- SRS: 유스케이스 다이어그램, 클래스 다이어그램.
+- SRS 최신화(구현 반영) 후 재업로드.
+- 발표 자료 제작과 리허설(발표 12/9, 자료 제출 12/8).
+- 시연용 시드 고정과 예비 화면 준비.

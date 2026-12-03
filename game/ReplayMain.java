@@ -23,8 +23,9 @@ public class ReplayMain {
 
         List<Combatant> players = Setup.party();
         ReplayRecorder recorder = new ReplayRecorder(players);
-        ActionChooser auto = new SimpleEnemyAI(random);   // 플레이어도 자동 선택(스킬 있으면 스킬, 없으면 공격)
-        boolean cleared = new Game(players, Setup.stages(), auto, auto, recorder, random).run();
+        ActionChooser enemyAi = new SimpleEnemyAI(random);
+        ActionChooser party = new AutoPlayer(random);   // 프리뷰용: 힐·버프·스킬을 골고루 쓰는 자동 플레이
+        boolean cleared = new Game(players, Setup.stages(), party, enemyAi, recorder, random).run();
 
         Files.write(Paths.get(path), recorder.toScript(seed).getBytes(StandardCharsets.UTF_8));
         System.out.println("저장 완료: " + path + " (시드 " + seed + ", " + (cleared ? "클리어" : "패배") + ")");

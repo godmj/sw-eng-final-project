@@ -38,6 +38,8 @@ public class BalanceSim {
     public static void main(String[] a) {
         int n = a.length > 0 ? Integer.parseInt(a[0]) : 300;
         int seed0 = a.length > 1 ? Integer.parseInt(a[1]) : 0;
+        boolean smart = a.length > 2 && a[2].equals("smart");
+        System.out.println("플레이어 방식: " + (smart ? "합리적(힐·버프·스킬 사용)" : "단순(공격 스킬만, 방어·힐·버프 안 씀)"));
         int win = 0;
         Stats st = new Stats();
         for (int s = seed0; s < seed0 + n; s++) {
@@ -45,7 +47,8 @@ public class BalanceSim {
             List<Combatant> party = Setup.party();
             st.party = party;
             ActionChooser ai = new SimpleEnemyAI(r);
-            if (new Game(party, Setup.stages(), ai, ai, st, r).run()) win++;
+            ActionChooser pl = smart ? new AutoPlayer(r) : ai;
+            if (new Game(party, Setup.stages(), pl, ai, st, r).run()) win++;
         }
         System.out.printf("전체 클리어율: %d/%d (%.1f%%)%n", win, n, 100.0 * win / n);
         for (int i = 1; i < st.stageTries.length; i++) {

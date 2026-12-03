@@ -17,6 +17,9 @@ public abstract class BaseCharacter implements Combatant {
 	
 	private boolean defending;
 	
+	private int attackBuffTurns;
+	private int defenseBuffTurns;
+	
 	public BaseCharacter(String n, int mh, int ap, int s, int c, int a) {
 		name = n;
 		maxHp = mh;
@@ -50,7 +53,10 @@ public abstract class BaseCharacter implements Combatant {
 	
     public int takeDamage(int amount) {
         // ① 실제로 깎일 양 정하기: amount와 currentHp 중 작은 쪽
-        
+        if(defenseBuffTurns > 0) {
+        	amount = (int) (amount * 0.7);
+        }
+    	
     	if (defending) {
     		amount = amount / 2;
     	}
@@ -72,6 +78,13 @@ public abstract class BaseCharacter implements Combatant {
     public void onTurnStart() {
         // 2단계(방어 해제), 5단계(쿨다운 감소)에서 채움
     	defending = false;
+    	
+    	if (attackBuffTurns > 0) {
+    		attackBuffTurns = attackBuffTurns -1;
+    	}
+    	if (defenseBuffTurns > 0) {
+    		defenseBuffTurns = defenseBuffTurns -1;
+    	}
     }
 
     public ActionResult defend() {
@@ -120,6 +133,10 @@ public abstract class BaseCharacter implements Combatant {
         
         boolean critical = rand.nextInt(100) < critChance;
         int damage = (int) (attackPower * multiplier);
+        
+        if (attackBuffTurns > 0) {
+        	damage = (int) (damage * 1.3);
+        }
         if (critical) {
             damage = 2*damage;
         }
@@ -131,6 +148,13 @@ public abstract class BaseCharacter implements Combatant {
     public ActionResult attack(Combatant target, ActionContext ctx) {
         
         return strike(target, ctx, "공격", 1.0);
+    }
+    
+    public void giveAttackBuff(int turns) {
+    	attackBuffTurns = turns;
+    }
+    public void giveDefenseBuff(int turns) {
+    	defenseBuffTurns = turns;
     }
  
 }

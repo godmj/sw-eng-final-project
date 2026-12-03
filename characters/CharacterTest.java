@@ -71,6 +71,17 @@ public class CharacterTest {
 		
 		r = a.useSkill(1, d, ctx);
 		System.out.println(a.getName() + "의 " + r.getActionName() + " -> " + d.getName() + " : " + r.getAmount() + "데미지, 치명타 " + r.isCritical());
+		
+		r = a.useSkill(2, d, ctx);
+		System.out.println(a.getName() + "의 " + r.getActionName() + " -> " + d.getName() + " : " + r.getAmount() + "데미지, 명중 " + r.isHit() + ", 치명타 " + r.isCritical());
+		
+		r = p.useSkill(1, w, ctx);
+		r = w.attack(d, ctx);
+		System.out.println("[공격 버프] " + w.getName() + "->" + d.getName() + " : " + r.getAmount() + "데미지, 남은HP " + d.getHp());
+
+		r = p.useSkill(2, w, ctx);
+		r = d.attack(w, ctx);
+		System.out.println("[방어 버프] " + d.getName() + "->" + w.getName() + " : " + r.getAmount() + "데미지, 남은HP " + w.getHp());
 	}
 
 }
